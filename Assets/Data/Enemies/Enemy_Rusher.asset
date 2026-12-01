@@ -1,0 +1,32 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ed18386fee022ba4bac11a2083f8b6be, type: 3}
+  m_Name: Enemy_Rusher
+  m_EditorClassIdentifier: Assembly-CSharp::EnemyStatsSO
+  patrolSpeed: 2.5
+  chaseSpeed: 5.8
+  chaseRange: 8.5
+  attackRange: 1.1
+  attackRadius: 0.55
+  verticalTolerance: 1.5
+  chaseExitFactor: 1.25
+  loseTargetTime: 0.8
+  stopDistance: 0.5
+  maxHealth: 12
+  damage: 8
+  telegraphTime: 0.2
+  recoveryTime: 0.15
+  hurtTime: 0.35
+  tint: {r: 0.75, g: 0.55, b: 1, a: 1}
+  sizeScale: 0.85
+  telegraphSfx: {fileID: 8300000, guid: 97889b297899ac54791eda2db5e9741c, type: 3}
+  ranged: 0
