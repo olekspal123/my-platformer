@@ -18,6 +18,7 @@ public class Checkpoint : MonoBehaviour
         if (other.TryGetComponent<PlayerRespawn>(out var respawn))
         {
             respawn.SetCheckpoint(transform.position);
+            SaveSystem.Save(GameProgress.ToData());
             if (spriteRenderer != null)
                 spriteRenderer.color = activatedTint;
         }
