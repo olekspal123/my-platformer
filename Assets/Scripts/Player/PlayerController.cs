@@ -1,3 +1,4 @@
+using Unity.Cinemachine;
 using UnityEngine;
 
 [RequireComponent(typeof(Rigidbody2D))]
@@ -28,10 +29,14 @@ public class PlayerController : MonoBehaviour
     [SerializeField] private SpriteRenderer spriteRenderer;
 
     [Header("Зворотний зв'язок")]
-    [SerializeField] private CameraShake cameraShake;
+    [SerializeField] private CinemachineImpulseSource impulseSource;
     [SerializeField, Range(1f, 30f)] private float hardLandingSpeed = 16f;
-    [SerializeField, Range(0.05f, 0.4f)] private float shakeDuration = 0.14f;
-    [SerializeField, Range(0.02f, 0.3f)] private float shakeStrength = 0.14f;
+    [SerializeField, Range(0.05f, 1f)] private float hardLandingImpulseForce = 0.3f;
+
+    [Header("Взаємодія")]
+    [SerializeField] private Transform interactPoint;
+    [SerializeField, Range(0.2f, 1.5f)] private float interactRadius = 0.6f;
+    [SerializeField] private LayerMask interactableLayer;
 
     [Header("Звук")]
     [SerializeField] private AudioSource source;
@@ -64,9 +69,8 @@ public class PlayerController : MonoBehaviour
         body = GetComponent<Rigidbody2D>();
         controls = new PlayerControls();
 
-        // Якщо Player стане префабом, шукаємо об'єкт камери у сцені
-        if (cameraShake == null)
-            cameraShake = FindAnyObjectByType<CameraShake>();
+        if (impulseSource == null)
+            impulseSource = GetComponent<CinemachineImpulseSource>();
     }
 
     private void OnEnable() => controls.Player.Enable();
@@ -93,6 +97,9 @@ public class PlayerController : MonoBehaviour
         }
 
         moveInput = controls.Player.Move.ReadValue<Vector2>().x;
+
+        if (controls.Player.Interact.WasPressedThisFrame())
+            TryInteract();
 
         UpdateVisuals();
         CheckLanding();
@@ -161,8 +168,18 @@ public class PlayerController : MonoBehaviour
     {
         if (speed < hardLandingSpeed) return;
 
-        if (cameraShake != null)
-            cameraShake.Shake(shakeDuration, shakeStrength);
+        if (impulseSource != null)
+            impulseSource.GenerateImpulseWithForce(hardLandingImpulseForce);
+    }
+
+    private void TryInteract()
+    {
+        if (interactPoint == null) return;
+
+        Collider2D hit = Physics2D.OverlapCircle(
+            interactPoint.position, interactRadius, interactableLayer);
+        if (hit != null && hit.TryGetComponent(out IInteractable target))
+            target.Interact();
     }
 
     private void UpdateFootsteps()
@@ -193,8 +210,16 @@ public class PlayerController : MonoBehaviour
 
     private void OnDrawGizmosSelected()
     {
-        if (groundCheck == null) return;
-        Gizmos.color = Application.isPlaying && isGrounded ? Color.green : Color.red;
-        Gizmos.DrawWireSphere(groundCheck.position, groundCheckRadius);
+        if (groundCheck != null)
+        {
+            Gizmos.color = Application.isPlaying && isGrounded ? Color.green : Color.red;
+            Gizmos.DrawWireSphere(groundCheck.position, groundCheckRadius);
+        }
+
+        if (interactPoint != null)
+        {
+            Gizmos.color = Color.cyan;
+            Gizmos.DrawWireSphere(interactPoint.position, interactRadius);
+        }
     }
 }
